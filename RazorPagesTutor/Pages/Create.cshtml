@@ -1,0 +1,52 @@
+@page "handler=Create"
+@model CreateModel
+@{
+    ViewData["Title"] = "Create Note";
+}
+
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>✍️ Create New Note</h2>
+            <p>Write down your thoughts, ideas, or reminders</p>
+        </div>
+
+        <div class="form-body">
+            <form method="post">
+                <div class="form-group">
+                    <label asp-for="Note.Name"></label>
+                    <input asp-for="Note.Name" class="form-control" placeholder="Give your note a title" autofocus required />
+                    <span asp-validation-for="Note.Name" class="validation-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Note.Content"></label>
+                    <textarea asp-for="Note.Content" class="form-control" placeholder="Write your note here..." required></textarea>
+                    <span asp-validation-for="Note.Content" class="validation-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Note.UserName"></label>
+                    <input asp-for="Note.UserName" class="form-control" placeholder="Your name (optional)" />
+                    <span asp-validation-for="Note.UserName" class="validation-message"></span>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">✨ Create Note</button>
+                    <a href="/" class="btn btn-secondary" style="text-decoration: none;">← Back to Notes</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('input, textarea').forEach(el => {
+        el.addEventListener('invalid', (e) => {
+            e.target.classList.add('input-validation-error');
+        });
+        el.addEventListener('input', () => {
+            el.classList.remove('input-validation-error');
+        });
+    });
+</script>

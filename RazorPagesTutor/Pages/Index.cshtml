@@ -1,0 +1,111 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Notes - Home";
+}
+
+<div class="container">
+    <div class="header">
+        <h2>📝 Notes List</h2>
+        <p>Your personal notes collection</p>
+    </div>
+
+    <div class="stats-bar">
+        <div>
+            📊 Total Notes: <span>@Model.Notes.Count</span>
+        </div>
+
+        <button type="button" id="openFormBtn" class="add-button">
+            + Create New Note
+        </button>
+    </div>
+
+    <form method="post" asp-page-handler="Create" id="noteForm" style="display: none;">
+        <div class="form-group">
+            <label asp-for="Note.Name"></label>
+            <input asp-for="Note.Name" class="form-control" placeholder="Give your note a title" autofocus required />
+            <span asp-validation-for="Note.Name" class="validation-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Note.Content"></label>
+            <textarea asp-for="Note.Content" class="form-control" placeholder="Write your note here..." required></textarea>
+            <span asp-validation-for="Note.Content" class="validation-message"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Note.UserName"></label>
+            <input asp-for="Note.UserName" class="form-control" placeholder="Your name (optional)" />
+            <span asp-validation-for="Note.UserName" class="validation-message"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Note</button>
+            <button type="button" id="closeFormBtn" class="btn btn-secondary">Cancel</button>
+        </div>
+    </form>
+
+    @if (Model.Notes.Any())
+    {
+        <div class="notes-grid">
+            @foreach (var note in Model.Notes)
+            {
+                <div class="note-card">
+                    @if (note.IsReady)
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="250" height="150" viewBox="0 0 48 48" class="note-card__svg">
+                            <linearGradient id="HoiJCu43QtshzIrYCxOfCa_VFaz7MkjAiu0_gr1" x1="21.241" x2="3.541" y1="39.241" y2="21.541" gradientUnits="userSpaceOnUse"><stop offset=".108" stop-color="#0d7044"></stop><stop offset=".433" stop-color="#11945a"></stop></linearGradient><path fill="url(#HoiJCu43QtshzIrYCxOfCa_VFaz7MkjAiu0_gr1)" d="M16.599,41.42L1.58,26.401c-0.774-0.774-0.774-2.028,0-2.802l4.019-4.019	c0.774-0.774,2.028-0.774,2.802,0L23.42,34.599c0.774,0.774,0.774,2.028,0,2.802l-4.019,4.019	C18.627,42.193,17.373,42.193,16.599,41.42z"></path><linearGradient id="HoiJCu43QtshzIrYCxOfCb_VFaz7MkjAiu0_gr2" x1="-15.77" x2="26.403" y1="43.228" y2="43.228" gradientTransform="rotate(134.999 21.287 38.873)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2ac782"></stop><stop offset="1" stop-color="#21b876"></stop></linearGradient><path fill="url(#HoiJCu43QtshzIrYCxOfCb_VFaz7MkjAiu0_gr2)" d="M12.58,34.599L39.599,7.58c0.774-0.774,2.028-0.774,2.802,0l4.019,4.019	c0.774,0.774,0.774,2.028,0,2.802L19.401,41.42c-0.774,0.774-2.028,0.774-2.802,0l-4.019-4.019	C11.807,36.627,11.807,35.373,12.58,34.599z"></path>
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="note-card__svg" width="250" height="150" viewBox="0 0 24 24">
+                          <line x1="4" y1="4" x2="20" y2="20" stroke="#EA3442" stroke-width="2.5" stroke-linecap="round"/>
+                          <line x1="20" y1="4" x2="4" y2="20" stroke="#EA3442" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    }
+                    <div class="note-title">@note.Name</div>
+                    <div class="note-content">@note.Content</div>
+                    <div class="note-meta">
+                        <div class="note-author">
+                            @(string.IsNullOrEmpty(note.UserName) ? "Anonymous" : note.UserName)
+                        </div>
+                        <div class="note-date">@note.CreateDate.ToString("MMM dd, yyyy")</div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a asp-page="/Edit"
+                           asp-route-id="@note.Id"
+                           class="btn-icon btn-edit"
+                           title="Edit">✏️</a>
+
+                        @if (note.IsReady)
+                        {
+                            <form method="post" asp-page-handler="UnReady" asp-route-id="@note.Id" style="display:inline;">
+                                <button type="submit" class="btn-icon add-button" title="Mark as not ready">❌</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Ready" asp-route-id="@note.Id" style="display:inline;">
+                                <button type="submit" class="btn-icon add-button" title="Mark as ready">✔</button>
+                            </form>
+                        }
+
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@note.Id" style="display:inline;">
+                            <button type="submit" class="btn-icon btn-delete" title="Delete">🗑️</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3>No notes yet</h3>
+            <p>Click the button above to create your first note!</p>
+        </div>
+    }
+</div>
